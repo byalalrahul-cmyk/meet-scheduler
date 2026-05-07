@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MeetSync — Smart Meeting Scheduler</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0e14;
+    --surface: #13151f;
+    --surface2: #1a1d2b;
+    --surface3: #22263a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --acc: #ff5c7a;
+    --acc2: #4dc9f0;
+    --acc3: #ffc940;
+    --text: #f0f2f8;
+    --muted: #6b7394;
+    --muted2: #9aa3c8;
+    --green: #3ecf8e;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'Outfit', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 18px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 230px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    padding: 24px 22px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--acc);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .logo-text {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .sidebar-nav {
+    padding: 16px 10px;
+    flex: 1;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    padding: 0 12px;
+    margin: 12px 0 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--muted2);
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-item.active {
+    background: rgba(255,92,122,0.12);
+    color: var(--acc);
+    font-weight: 500;
+  }
+
+  .nav-item .nav-icon { font-size: 16px; width: 18px; text-align: center; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--acc);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 16px 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--acc), #c8274b);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .avatar-info { flex: 1; overflow: hidden; }
+  .avatar-name { font-size: 12.5px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .avatar-role { font-size: 11px; color: var(--muted); }
+
+  /* ── Main ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-primary { background: var(--acc); color: #fff; }
+  .btn-primary:hover { background: #e0445f; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--muted2);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { background: var(--surface3); color: var(--text); }
+
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* ── Panes ── */
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* ── Dashboard ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.s1::before { background: var(--acc); }
+  .stat-card.s2::before { background: var(--acc2); }
+  .stat-card.s3::before { background: var(--acc3); }
+  .stat-card.s4::before { background: var(--green); }
+
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .stat-value { font-size: 32px; font-weight: 600; color: var(--text); line-height: 1; margin-bottom: 6px; }
+  .stat-sub { font-size: 11.5px; color: var(--muted); }
+  .stat-up { color: var(--green); }
+  .stat-warn { color: var(--acc3); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .card-sub { font-size: 11px; color: var(--muted); }
+
+  .meeting-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+    cursor: pointer;
+  }
+
+  .meeting-row:last-child { border-bottom: none; }
+  .meeting-row:hover { background: var(--surface2); }
+
+  .meeting-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+
+  .meeting-info { flex: 1; }
+  .meeting-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .meeting-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .badge-today { background: rgba(77,201,240,0.12); color: var(--acc2); border: 1px solid rgba(77,201,240,0.25); }
+  .badge-upcoming { background: rgba(62,207,142,0.1); color: var(--green); border: 1px solid rgba(62,207,142,0.22); }
+  .badge-pending { background: rgba(255,201,64,0.1); color: var(--acc3); border: 1px solid rgba(255,201,64,0.25); }
+  .badge-video { background: rgba(255,255,255,0.05); color: var(--muted2); border: 1px solid var(--border2); font-size: 10px; }
+
+  /* Timeline mini */
+  .timeline-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .timeline-item:last-child { border-bottom: none; }
+
+  .timeline-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .timeline-time { font-size: 11px; color: var(--muted); width: 60px; flex-shrink: 0; padding-top: 1px; }
+  .timeline-text { font-size: 12.5px; color: var(--muted2); flex: 1; }
+  .timeline-text strong { color: var(--text); font-weight: 500; }
+
+  /* ── Book ── */
+  .book-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+
+  .cal-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .cal-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cal-nav-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    width: 28px; height: 28px;
+    cursor: pointer;
+    color: var(--muted2);
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .cal-nav-btn:hover { background: var(--surface3); color: var(--text); }
+  .cal-month { font-size: 14px; font-weight: 500; color: var(--text); }
+
+  .cal-grid { padding: 14px 14px; }
+
+  .cal-days-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 6px;
+  }
+
+  .cal-day-label {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    padding: 4px 0;
+  }
+
+  .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+
+  .cal-day {
+    text-align: center;
+    font-size: 12.5px;
+    padding: 7px 4px;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--muted2);
+    transition: all 0.12s;
+  }
+
+  .cal-day:hover { background: var(--surface2); color: var(--text); }
+  .cal-day.today { background: rgba(77,201,240,0.15); color: var(--acc2); font-weight: 600; }
+  .cal-day.selected { background: var(--acc); color: #fff; font-weight: 600; }
+  .cal-day.empty { cursor: default; }
+  .cal-day.has-slot::after { content: '•'; display: block; font-size: 6px; color: var(--green); margin-top: -4px; }
+
+  .time-slots { padding: 14px; border-top: 1px solid var(--border); }
+  .time-slots-title { font-size: 12px; font-weight: 500; color: var(--muted2); margin-bottom: 10px; }
+
+  .slots-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+  .slot-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--muted2);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+    font-family: var(--font-body);
+  }
+
+  .slot-btn:hover { border-color: var(--acc); color: var(--acc); background: rgba(255,92,122,0.07); }
+  .slot-btn.selected { background: rgba(255,92,122,0.15); border-color: var(--acc); color: var(--acc); font-weight: 500; }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+
+  .form-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 18px; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--muted2); margin-bottom: 6px; display: block; }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--text);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--muted); }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--acc); }
+
+  .form-select { cursor: pointer; }
+  .form-select option { background: var(--surface2); }
+  .form-textarea { resize: none; line-height: 1.5; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .confirm-box {
+    background: rgba(62,207,142,0.08);
+    border: 1px solid rgba(62,207,142,0.25);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--green);
+    display: none;
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  /* ── Availability ── */
+  .avail-grid-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .avail-grid {
+    display: grid;
+    grid-template-columns: 80px repeat(5, 1fr);
+    gap: 1px;
+    background: var(--border);
+    padding: 1px;
+  }
+
+  .avail-header-cell, .avail-time-cell {
+    background: var(--surface);
+    padding: 10px 8px;
+    font-size: 11px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+
+  .avail-time-cell { text-align: right; padding-right: 12px; font-size: 10.5px; }
+
+  .avail-slot {
+    background: var(--surface2);
+    height: 40px;
+    cursor: pointer;
+    transition: background 0.12s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .avail-slot:hover { background: var(--surface3); }
+  .avail-slot.on { background: rgba(62,207,142,0.18); }
+  .avail-slot.on::after { content: '✓'; font-size: 12px; color: var(--green); }
+
+  .avail-legend {
+    display: flex; gap: 20px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted2); }
+
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+  }
+
+  /* ── Share Link ── */
+  .link-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    max-width: 560px;
+    margin-bottom: 20px;
+  }
+
+  .link-display {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    margin-top: 12px;
+  }
+
+  .link-url { flex: 1; font-size: 13px; color: var(--acc2); word-break: break-all; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label { font-size: 13.5px; color: var(--muted2); }
+  .toggle-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .toggle {
+    width: 40px; height: 22px;
+    background: var(--surface3);
+    border-radius: 20px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+    border: none;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--acc); }
+  .toggle::after {
+    content: '';
+    width: 16px; height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: left 0.2s;
+  }
+  .toggle.on::after { left: 21px; }
+
+  /* ── Notifications ── */
+  .notif-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .notif-item:hover { background: var(--surface2); }
+  .notif-item.unread { border-left: 2px solid var(--acc); }
+
+  .notif-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .notif-body { flex: 1; }
+  .notif-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .notif-sub { font-size: 12px; color: var(--muted); }
+  .notif-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* ── Video ── */
+  .video-card {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .video-icon { font-size: 28px; flex-shrink: 0; }
+  .video-info { flex: 1; }
+  .video-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .video-meta { font-size: 12px; color: var(--muted); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .pane.active { animation: fadeIn 0.22s ease; }
+
+  input[type=text], input[type=email] { -webkit-appearance: none; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">📅</div>
+      <span class="logo-text">MeetSync</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <button class="nav-item active" onclick="showPane('dashboard', this)">
+      <span class="nav-icon">🏠</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="showPane('book', this)">
+      <span class="nav-icon">➕</span> Book Meeting
+      <span class="nav-badge">New</span>
+    </button>
+    <button class="nav-item" onclick="showPane('meetings', this)">
+      <span class="nav-icon">📋</span> All Meetings
+    </button>
+
+    <div class="nav-section-label">Manage</div>
+    <button class="nav-item" onclick="showPane('availability', this)">
+      <span class="nav-icon">🕐</span> Availability
+    </button>
+    <button class="nav-item" onclick="showPane('share', this)">
+      <span class="nav-icon">🔗</span> Share Link
+    </button>
+    <button class="nav-item" onclick="showPane('video', this)">
+      <span class="nav-icon">📹</span> Video Calls
+    </button>
+
+    <div class="nav-section-label">Alerts</div>
+    <button class="nav-item" onclick="showPane('notifications', this)">
+      <span class="nav-icon">🔔</span> Notifications
+      <span class="nav-badge">3</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="avatar">AK</div>
+    <div class="avatar-info">
+      <div class="avatar-name">Aryan Kapoor</div>
+      <div class="avatar-role">Admin</div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="showPane('share', document.querySelector('.nav-item:nth-child(5))'))">🔗 Copy link</button>
+      <button class="btn btn-primary" onclick="showPane('book', null)">+ New meeting</button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="pane active" id="pane-dashboard">
+      <div class="stats-row">
+        <div class="stat-card s1">
+          <div class="stat-label">Total Meetings</div>
+          <div class="stat-value" id="stat-total">24</div>
+          <div class="stat-sub stat-up">↑ 8 this week</div>
+        </div>
+        <div class="stat-card s2">
+          <div class="stat-label">Upcoming</div>
+          <div class="stat-value" id="stat-upcoming">6</div>
+          <div class="stat-sub">Next: Today 3 PM</div>
+        </div>
+        <div class="stat-card s3">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="stat-pending">3</div>
+          <div class="stat-sub stat-warn">Needs confirmation</div>
+        </div>
+        <div class="stat-card s4">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value">15</div>
+          <div class="stat-sub">This month</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="section-header">
+            <span class="section-title">Upcoming meetings</span>
+            <button class="btn btn-ghost" onclick="showPane('meetings', null)" style="font-size:12px; padding:5px 12px;">View all</button>
+          </div>
+          <div class="card" id="dash-meetings"></div>
+        </div>
+
+        <div>
+          <div class="section-header">
+            <span class="section-title">Today's activity</span>
+          </div>
+          <div class="card">
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--green)"></div>
+              <div class="timeline-time">9:00 AM</div>
+              <div class="timeline-text"><strong>Priya Sharma</strong> booked a product review session for May 9</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--acc2)"></div>
+              <div class="timeline-time">11:30 AM</div>
+              <div class="timeline-text">Meeting reminder sent to <strong>Ravi Menon</strong> for tomorrow's call</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--acc3)"></div>
+              <div class="timeline-time">2:15 PM</div>
+              <div class="timeline-text"><strong>Karthik R.</strong> requested a reschedule for May 12</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--acc)"></div>
+              <div class="timeline-time">3:00 PM</div>
+              <div class="timeline-text">Your meeting with <strong>Ananya Iyer</strong> starts in 15 minutes</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--muted)"></div>
+              <div class="timeline-time">4:45 PM</div>
+              <div class="timeline-text"><strong>Sneha Patel</strong> confirmed the in-person session for May 14</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOK MEETING -->
+    <div class="pane" id="pane-book">
+      <div class="book-layout">
+        <div>
+          <div class="section-header"><span class="section-title">Pick a date</span></div>
+          <div class="cal-wrap">
+            <div class="cal-nav">
+              <button class="cal-nav-btn" onclick="prevMonth()">‹</button>
+              <span class="cal-month" id="cal-month-label"></span>
+              <button class="cal-nav-btn" onclick="nextMonth()">›</button>
+            </div>
+            <div class="cal-grid">
+              <div class="cal-days-header">
+                <div class="cal-day-label">Su</div><div class="cal-day-label">Mo</div>
+                <div class="cal-day-label">Tu</div><div class="cal-day-label">We</div>
+                <div class="cal-day-label">Th</div><div class="cal-day-label">Fr</div>
+                <div class="cal-day-label">Sa</div>
+              </div>
+              <div class="cal-days" id="cal-days"></div>
+            </div>
+            <div class="time-slots">
+              <div class="time-slots-title">Available time slots</div>
+              <div class="slots-grid" id="slots-grid">
+                <div class="slot-btn" onclick="selectSlot(this)">9:00 AM – 9:30 AM</div>
+                <div class="slot-btn" onclick="selectSlot(this)">10:00 AM – 10:30 AM</div>
+                <div class="slot-btn" onclick="selectSlot(this)">11:00 AM – 11:30 AM</div>
+                <div class="slot-btn" onclick="selectSlot(this)">2:00 PM – 2:30 PM</div>
+                <div class="slot-btn" onclick="selectSlot(this)">3:00 PM – 3:30 PM</div>
+                <div class="slot-btn" onclick="selectSlot(this)">4:00 PM – 4:30 PM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header"><span class="section-title">Meeting details</span></div>
+          <div class="form-card">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">First name</label>
+                <input class="form-input" id="b-fname" type="text" placeholder="Aryan" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last name</label>
+                <input class="form-input" id="b-lname" type="text" placeholder="Kapoor" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email address</label>
+              <input class="form-input" id="b-email" type="email" placeholder="aryan@example.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Meeting title</label>
+              <input class="form-input" id="b-title" type="text" placeholder="e.g. Product strategy call" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Meeting type</label>
+              <select class="form-select" id="b-type">
+                <option value="">Choose a format</option>
+                <option>Video call — Google Meet</option>
+                <option>Video call — Zoom</option>
+                <option>Phone call</option>
+                <option>In-person meeting</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notes (optional)</label>
+              <textarea class="form-textarea" id="b-notes" rows="3" placeholder="Any context or agenda for the meeting…"></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="bookMeeting()">Confirm booking</button>
+            <div class="confirm-box" id="confirm-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL MEETINGS -->
+    <div class="pane" id="pane-meetings">
+      <div class="section-header">
+        <span class="section-title">All meetings</span>
+        <div style="display:flex;gap:8px">
+          <select class="form-select" style="width:auto;padding:6px 12px;font-size:12px" id="filter-status" onchange="renderAllMeetings()">
+            <option value="">All statuses</option>
+            <option value="today">Today</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      </div>
+      <div class="card" id="all-meetings-list"></div>
+    </div>
+
+    <!-- AVAILABILITY -->
+    <div class="pane" id="pane-availability">
+      <div class="section-header">
+        <span class="section-title">Set your availability</span>
+        <button class="btn btn-primary" onclick="saveAvail()">Save changes</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Click slots to toggle availability. Green = open for booking.</p>
+      <div class="avail-grid-wrap">
+        <div class="avail-grid" id="avail-grid"></div>
+        <div class="avail-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(62,207,142,0.3);border:1px solid rgba(62,207,142,0.4)"></div> Available</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--surface3);border:1px solid var(--border2)"></div> Unavailable</div>
+          <div id="avail-saved" style="margin-left:auto;font-size:12px;color:var(--green);opacity:0;transition:opacity 0.4s">✓ Saved!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHARE LINK -->
+    <div class="pane" id="pane-share">
+      <div class="section-header"><span class="section-title">Your booking link</span></div>
+      <div class="link-card">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Share this with clients — they can self-book on your available slots.</div>
+        <div class="link-display">
+          <span class="link-url">https://meetsync.app/book/aryan-kapoor</span>
+          <button class="btn btn-primary" style="padding:7px 14px;font-size:12px" id="copy-btn" onclick="copyLink()">Copy</button>
+        </div>
+      </div>
+
+      <div class="section-header"><span class="section-title">Link settings</span></div>
+      <div class="link-card">
+        <div class="toggle-row">
+          <div><div class="toggle-label">Email confirmation required</div><div class="toggle-desc">Guests must confirm via email before slot is locked</div></div>
+          <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Show video call option</div><div class="toggle-desc">Let guests choose Google Meet or Zoom</div></div>
+          <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">24h reminder emails</div><div class="toggle-desc">Automatically remind both parties before the meeting</div></div>
+          <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Allow rescheduling</div><div class="toggle-desc">Guests can reschedule up to 2 hours before the meeting</div></div>
+          <button class="toggle" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Buffer between meetings</div><div class="toggle-desc">Add 15-min gap after each booking automatically</div></div>
+          <button class="toggle" onclick="this.classList.toggle('on')"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDEO CALLS -->
+    <div class="pane" id="pane-video">
+      <div class="section-header"><span class="section-title">Video call integrations</span></div>
+      <div class="video-card">
+        <div class="video-icon">🎥</div>
+        <div class="video-info">
+          <div class="video-title">Google Meet</div>
+          <div class="video-meta">Auto-generates a Meet link for each confirmed booking</div>
+        </div>
+        <span class="badge badge-upcoming" style="font-size:11px;padding:4px 10px;">Connected</span>
+      </div>
+      <div class="video-card">
+        <div class="video-icon">💻</div>
+        <div class="video-info">
+          <div class="video-title">Zoom</div>
+          <div class="video-meta">Automatically creates a Zoom meeting and shares the link</div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:12px;padding:6px 14px">Connect</button>
+      </div>
+      <div class="video-card">
+        <div class="video-icon">📞</div>
+        <div class="video-info">
+          <div class="video-title">Microsoft Teams</div>
+          <div class="video-meta">Generate Teams meeting links for enterprise bookings</div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:12px;padding:6px 14px">Connect</button>
+      </div>
+
+      <div class="section-header" style="margin-top:28px"><span class="section-title">Calendar sync</span></div>
+      <div class="video-card">
+        <div class="video-icon">📆</div>
+        <div class="video-info">
+          <div class="video-title">Google Calendar</div>
+          <div class="video-meta">Syncs all meetings and blocks busy times automatically</div>
+        </div>
+        <span class="badge badge-upcoming" style="font-size:11px;padding:4px 10px;">Connected</span>
+      </div>
+      <div class="video-card">
+        <div class="video-icon">🗓️</div>
+        <div class="video-info">
+          <div class="video-title">Outlook Calendar</div>
+          <div class="video-meta">Two-way sync with Microsoft Outlook</div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:12px;padding:6px 14px">Connect</button>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="pane" id="pane-notifications">
+      <div class="section-header">
+        <span class="section-title">Notifications</span>
+        <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px" onclick="clearNotifs()">Mark all as read</button>
+      </div>
+      <div class="card">
+        <div class="notif-item unread">
+          <div class="notif-icon" style="background:rgba(77,201,240,0.12)">📅</div>
+          <div class="notif-body">
+            <div class="notif-title">New booking — Priya Sharma</div>
+            <div class="notif-sub">Product review · May 9 at 3:00 PM · Video call</div>
+          </div>
+          <div class="notif-time">2m ago</div>
+        </div>
+        <div class="notif-item unread">
+          <div class="notif-icon" style="background:rgba(255,201,64,0.12)">🔄</div>
+          <div class="notif-body">
+            <div class="notif-title">Reschedule request — Karthik R.</div>
+            <div class="notif-sub">Design feedback session · Originally May 12</div>
+          </div>
+          <div class="notif-time">1h ago</div>
+        </div>
+        <div class="notif-item unread">
+          <div class="notif-icon" style="background:rgba(62,207,142,0.12)">✅</div>
+          <div class="notif-body">
+            <div class="notif-title">Confirmed — Sneha Patel</div>
+            <div class="notif-sub">Partnership discussion · May 14 at 4:00 PM · In-person</div>
+          </div>
+          <div class="notif-time">3h ago</div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon" style="background:rgba(255,255,255,0.05)">⏰</div>
+          <div class="notif-body">
+            <div class="notif-title">Reminder sent — Ravi Menon</div>
+            <div class="notif-sub">Strategy sync · Tomorrow at 10:00 AM</div>
+          </div>
+          <div class="notif-time">5h ago</div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon" style="background:rgba(255,255,255,0.05)">📋</div>
+          <div class="notif-body">
+            <div class="notif-title">Meeting completed — Ananya Iyer</div>
+            <div class="notif-sub">Onboarding call · Yesterday · 30 min</div>
+          </div>
+          <div class="notif-time">Yesterday</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ── Data ──
+var meetings = [
+  { name: 'Priya Sharma', initials: 'PS', color: '#ff5c7a', title: 'Product review', date: 'May 7', time: '3:00 PM', type: 'Video', status: 'today' },
+  { name: 'Ravi Menon', initials: 'RM', color: '#4dc9f0', title: 'Strategy sync', date: 'May 8', time: '10:00 AM', type: 'Video', status: 'upcoming' },
+  { name: 'Ananya Iyer', initials: 'AI', color: '#ffc940', title: 'Onboarding call', date: 'May 9', time: '2:00 PM', type: 'Phone', status: 'upcoming' },
+  { name: 'Karthik R.', initials: 'KR', color: '#3ecf8e', title: 'Design feedback', date: 'May 12', time: '11:00 AM', type: 'Video', status: 'pending' },
+  { name: 'Sneha Patel', initials: 'SP', color: '#b06aff', title: 'Partnership discuss', date: 'May 14', time: '4:00 PM', type: 'In-person', status: 'upcoming' },
+];
+
+var curYear = 2026, curMonth = 4, selDate = null, selSlot = null;
+var availSlots = {
+  Mon: ['9:00 AM','10:00 AM','2:00 PM','3:00 PM'],
+  Tue: ['9:00 AM','11:00 AM'],
+  Wed: ['10:00 AM','3:00 PM','4:00 PM'],
+  Thu: ['9:00 AM','2:00 PM'],
+  Fri: ['10:00 AM','11:00 AM']
+};
+
+// ── Navigation ──
+var pageTitles = {
+  dashboard: 'Dashboard', book: 'Book a Meeting', meetings: 'All Meetings',
+  availability: 'Availability', share: 'Share Link', video: 'Video Calls', notifications: 'Notifications'
+};
+
+function showPane(id, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('page-title').textContent = pageTitles[id] || id;
+  if (id === 'book') renderCal();
+  if (id === 'availability') renderAvail();
+  if (id === 'meetings') renderAllMeetings();
+}
+
+// ── Dashboard Meetings ──
+function renderDashMeetings() {
+  var el = document.getElementById('dash-meetings');
+  el.innerHTML = meetings.slice(0, 4).map(m => {
+    var badge = m.status === 'today'
+      ? '<span class="badge badge-today">Today</span>'
+      : m.status === 'pending'
+        ? '<span class="badge badge-pending">Pending</span>'
+        : '<span class="badge badge-upcoming">Upcoming</span>';
+    return `<div class="meeting-row">
+      <div class="meeting-avatar" style="background:${m.color}20;color:${m.color}">${m.initials}</div>
+      <div class="meeting-info">
+        <div class="meeting-title">${m.title}</div>
+        <div class="meeting-meta">${m.name} &middot; ${m.date}, ${m.time}</div>
+      </div>
+      <span class="badge badge-video">${m.type}</span>
+      ${badge}
+    </div>`;
+  }).join('');
+}
+
+// ── All Meetings ──
+function renderAllMeetings() {
+  var filter = document.getElementById('filter-status').value;
+  var filtered = filter ? meetings.filter(m => m.status === filter) : meetings;
+  var el = document.getElementById('all-meetings-list');
+  if (!filtered.length) { el.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">No meetings found</div>'; return; }
+  el.innerHTML = filtered.map(m => {
+    var badge = m.status === 'today'
+      ? '<span class="badge badge-today">Today</span>'
+      : m.status === 'pending'
+        ? '<span class="badge badge-pending">Pending</span>'
+        : m.status === 'completed'
+          ? '<span class="badge" style="background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid var(--border2)">Completed</span>'
+          : '<span class="badge badge-upcoming">Upcoming</span>';
+    return `<div class="meeting-row">
+      <div class="meeting-avatar" style="background:${m.color}20;color:${m.color}">${m.initials}</div>
+      <div class="meeting-info">
+        <div class="meeting-title">${m.title}</div>
+        <div class="meeting-meta">${m.name} &middot; ${m.date}, ${m.time}</div>
+      </div>
+      <span class="badge badge-video">${m.type}</span>
+      ${badge}
+    </div>`;
+  }).join('');
+}
+
+// ── Calendar ──
+var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderCal() {
+  document.getElementById('cal-month-label').textContent = monthNames[curMonth] + ' ' + curYear;
+  var first = new Date(curYear, curMonth, 1).getDay();
+  var daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
+  var html = '';
+  for (var i = 0; i < first; i++) html += '<div class="cal-day empty"></div>';
+  for (var d = 1; d <= daysInMonth; d++) {
+    var cls = 'cal-day';
+    if (d === 7 && curMonth === 4 && curYear === 2026) cls += ' today';
+    if (d === selDate) cls += ' selected';
+    var dd = d;
+    html += `<div class="${cls}" onclick="selectDay(${dd})">${d}</div>`;
+  }
+  document.getElementById('cal-days').innerHTML = html;
+}
+
+function selectDay(d) { selDate = d; renderCal(); }
+function prevMonth() { curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; } renderCal(); }
+function nextMonth() { curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderCal(); }
+
+function selectSlot(el) {
+  document.querySelectorAll('.slot-btn').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selSlot = el.textContent;
+}
+
+// ── Book Meeting ──
+function bookMeeting() {
+  var fn = document.getElementById('b-fname').value.trim();
+  var ln = document.getElementById('b-lname').value.trim();
+  var em = document.getElementById('b-email').value.trim();
+  var tt = document.getElementById('b-title').value.trim();
+  var tp = document.getElementById('b-type').value;
+  if (!fn || !em || !tt || !tp || !selDate || !selSlot) {
+    alert('Please fill in all required fields, select a date and a time slot.'); return;
+  }
+  var name = fn + ' ' + ln;
+  var initials = (fn[0] + (ln ? ln[0] : '')).toUpperCase();
+  var colors = ['#ff5c7a','#4dc9f0','#ffc940','#3ecf8e','#b06aff'];
+  var color = colors[meetings.length % colors.length];
+  meetings.unshift({ name, initials, color, title: tt, date: 'May ' + selDate, time: selSlot.split('–')[0].trim(), type: tp.includes('Video') ? 'Video' : tp.includes('Phone') ? 'Phone' : 'In-person', status: 'upcoming' });
+  document.getElementById('stat-total').textContent = 24 + meetings.length - 5;
+  document.getElementById('stat-upcoming').textContent = 6 + meetings.length - 5;
+  var box = document.getElementById('confirm-box');
+  box.style.display = 'block';
+  box.textContent = '✓ Meeting confirmed! A calendar invite has been sent to ' + em + '. See you on May ' + selDate + ' at ' + selSlot.split('–')[0].trim() + '.';
+  renderDashMeetings();
+}
+
+// ── Availability ──
+var days5 = ['Mon','Tue','Wed','Thu','Fri'];
+var times9 = ['9:00 AM','10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM'];
+
+function renderAvail() {
+  var g = document.getElementById('avail-grid');
+  var html = '<div class="avail-header-cell"></div>';
+  days5.forEach(d => html += `<div class="avail-header-cell">${d}</div>`);
+  times9.forEach(t => {
+    html += `<div class="avail-time-cell">${t}</div>`;
+    days5.forEach(d => {
+      var on = availSlots[d] && availSlots[d].indexOf(t) !== -1;
+      var id = 'av-' + d + '-' + t.replace(/[: ]/g, '_');
+      html += `<div class="avail-slot${on?' on':''}" id="${id}" onclick="toggleAvail('${d}','${t}')"></div>`;
+    });
+  });
+  g.innerHTML = html;
+}
+
+function toggleAvail(d, t) {
+  if (!availSlots[d]) availSlots[d] = [];
+  var i = availSlots[d].indexOf(t);
+  if (i === -1) availSlots[d].push(t); else availSlots[d].splice(i, 1);
+  var el = document.getElementById('av-' + d + '-' + t.replace(/[: ]/g, '_'));
+  el.classList.toggle('on');
+}
+
+function saveAvail() {
+  var s = document.getElementById('avail-saved');
+  s.style.opacity = '1';
+  setTimeout(() => s.style.opacity = '0', 2200);
+}
+
+// ── Share Link ──
+function copyLink() {
+  var btn = document.getElementById('copy-btn');
+  navigator.clipboard && navigator.clipboard.writeText('https://meetsync.app/book/aryan-kapoor');
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = 'Copy', 2000);
+}
+
+// ── Notifications ──
+function clearNotifs() {
+  document.querySelectorAll('.notif-item.unread').forEach(n => n.classList.remove('unread'));
+}
+
+// ── Init ──
+renderDashMeetings();
+renderCal();
+</script>
+</body>
+</html>
